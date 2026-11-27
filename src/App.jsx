@@ -44,6 +44,39 @@ export default function App() {
     return () => window.clearTimeout(timer)
   }, [])
 
+  useEffect(() => {
+    const clearFragment = () => {
+      window.history.replaceState(
+        window.history.state,
+        '',
+        `${window.location.pathname}${window.location.search}`,
+      )
+    }
+
+    const initialHash = window.location.hash.slice(1)
+    if (initialHash) {
+      const target = document.getElementById(initialHash)
+      clearFragment()
+      if (target) window.requestAnimationFrame(() => target.scrollIntoView({ behavior: 'smooth' }))
+    }
+
+    const handleInternalLink = (event) => {
+      if (!(event.target instanceof Element)) return
+      const link = event.target.closest('a[href^="#"]')
+      if (!link) return
+
+      const target = document.getElementById(link.getAttribute('href').slice(1))
+      if (!target) return
+
+      event.preventDefault()
+      clearFragment()
+      target.scrollIntoView({ behavior: 'smooth' })
+    }
+
+    document.addEventListener('click', handleInternalLink)
+    return () => document.removeEventListener('click', handleInternalLink)
+  }, [])
+
   if (!isPortfolioPath) return <NotFound />
 
   return (
